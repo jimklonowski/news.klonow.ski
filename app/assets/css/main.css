@@ -1,0 +1,6 @@
+/* Every suite app's stylesheet starts with these three lines, in this order: the theme's tokens
+   are Tailwind `@theme` declarations, and those only make utilities in the stylesheet that
+   imports Tailwind. Anything of the news app's own goes below them. */
+@import "tailwindcss";
+@import "@nuxt/ui";
+@import "@klonowski/base/theme.css";
