@@ -85,6 +85,14 @@
             role="status"
           >that did not load; try again</span>
         </div>
+        <!-- Said once on the page: beside the most covered when there are any, since that is
+             read first at every width, and here when there are none. -->
+        <LeanCredit
+          v-if="stories.length && !data.covered.length"
+          class="pt-2"
+        >
+          {{ MARKS }}
+        </LeanCredit>
       </section>
 
       <section
@@ -105,12 +113,13 @@
             :key="story.id"
             class="flex flex-col gap-1 border-b border-line-soft py-2.5"
           >
-            <span class="flex items-baseline gap-x-2 text-label tracking-[0.06em] text-muted uppercase">
-              <span class="font-medium text-accent">{{ story.coverage }} newsrooms</span>
-              <time
+            <span class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-label tracking-[0.06em] text-muted uppercase">
+              <span class="tui-chip tui-chip-fill">{{ story.coverage }} newsrooms</span>
+              <time :datetime="new Date(story.at).toISOString()">{{ formatAge(story.at, now) }}</time>
+              <LeanMeter
                 class="ml-auto"
-                :datetime="new Date(story.at).toISOString()"
-              >{{ formatAge(story.at, now) }}</time>
+                :sources="story.articles.map(a => a.source)"
+              />
             </span>
             <NuxtLink
               :to="`/story/${story.id}`"
@@ -123,6 +132,9 @@
         <p class="pt-2 text-meta text-faint">
           Ranked by how many newsrooms report a story, then by time. Two that run the same headline count once.
         </p>
+        <LeanCredit class="pt-1">
+          {{ MARKS }}
+        </LeanCredit>
       </section>
     </div>
   </UContainer>
@@ -130,8 +142,9 @@
 
 <script setup lang="ts">
 // A page of news: the front page, or one section's. The status line says how fresh it is; then
-// the stories newest first, and the ones the most newsrooms carry. Every headline here leads to
-// its story's own page (/story/<id>); the publishers' pages are linked from there.
+// the stories newest first, and the ones the most newsrooms carry, each with where its newsrooms
+// sit from left to right (LeanMeter). Every headline here leads to its story's own page
+// (/story/<id>); the publishers' pages are linked from there.
 import type { SectionId } from '#shared/utils/sections'
 import type { Story } from '#shared/utils/stories'
 
@@ -144,6 +157,9 @@ const title = computed(() => (props.section ? sectionLabel(props.section) : 'Fro
 
 const { data, error, stories, now, next, more, loadingMore, moreFailed, retry, ready } = useStories(props.section)
 await ready
+
+/** What a LeanMeter's marks are, as the credit for the ratings opens. */
+const MARKS = 'Each mark on a scale is a newsroom reporting the story, placed from left (L) to right (R) by'
 
 /** Who carries a story: `BBC · DW · NPR`. */
 function newsrooms(story: Story): string {

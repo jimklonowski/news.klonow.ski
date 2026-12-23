@@ -5,7 +5,7 @@
       <time :datetime="new Date(article.at).toISOString()">{{ formatAge(article.at, now) }}</time>
       <span
         v-if="isOfficial(article.source)"
-        class="border border-line-accent px-1 text-micro text-accent"
+        class="tui-chip text-micro"
       >primary source</span>
       <span
         v-if="sameAs?.length"

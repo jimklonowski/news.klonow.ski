@@ -50,17 +50,9 @@
     >
       Not rated: {{ breakdown.unrated.join(' · ') }}
     </p>
-    <!-- Whose ratings these are, and that they are not this site's. -->
-    <p class="pt-2 text-meta text-faint">
-      Each newsroom once, by the rating of its news reporting in the
-      <a
-        href="https://www.allsides.com/media-bias/ratings"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="tap text-muted underline decoration-line underline-offset-2 transition-colors hover:text-accent"
-      >AllSides Media Bias Ratings™<span class="sr-only"> (opens allsides.com in a new tab)</span></a>
-      as of {{ LEANS_AS_OF }} (CC BY-NC 4.0). The ratings are theirs; this site rates nobody.
-    </p>
+    <LeanCredit class="pt-2">
+      Each newsroom once, by
+    </LeanCredit>
   </section>
 </template>
 
