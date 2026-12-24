@@ -1,6 +1,6 @@
 {
   "name": "news-klonow-ski",
-  "version": "2026.12.24",
+  "version": "2026.12.24b",
   "description": "The day's news, by story",
   "author": "Jim Klonowski <jim@jimklonowski.com>",
   "private": true,
@@ -27,7 +27,7 @@
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
   },
   "dependencies": {
-    "@klonowski/base": "github:jimklonowski/base.klonow.ski#2026.12.24",
+    "@klonowski/base": "github:jimklonowski/base.klonow.ski#2026.12.24b",
     "@nuxt/ui": "^4.13.2",
     "nuxt": "4.7.1",
     "tailwindcss": "^4.3.5",
