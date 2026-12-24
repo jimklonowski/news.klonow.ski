@@ -222,8 +222,8 @@ importers:
   .:
     dependencies:
       '@klonowski/base':
-        specifier: github:jimklonowski/base.klonow.ski#2026.12.24
-        version: https://codeload.github.com/jimklonowski/base.klonow.ski/tar.gz/0fe07fbf2de46e09034cafd28d788a69c96218c6(06dbd7a53b2edc69add8047e0dad8e17)
+        specifier: github:jimklonowski/base.klonow.ski#2026.12.24b
+        version: https://codeload.github.com/jimklonowski/base.klonow.ski/tar.gz/dbc1b32a3c2ed8bf8ecc036fb3fb63dd0e91c788(06dbd7a53b2edc69add8047e0dad8e17)
       '@nuxt/ui':
         specifier: ^4.13.2
         version: 4.13.3(@babel/parser@7.29.20)(@devframes/agentic@1.5.0)(@oxc-project/types@0.163.0)(cac@7.1.1)(change-case@5.4.4)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(embla-carousel@8.6.0)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(lightningcss@1.33.0)(nitropack@2.14.0(acorn@8.19.2)(bare-buffer@3.7.4)(rolldown@1.5.1)(srvx@1.0.10)(supports-color@10.2.2)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(postcss@8.5.35)(rolldown@1.5.1)(rollup@4.71.1)(srvx@1.0.10)(tailwindcss@4.3.5)(typescript@6.0.3)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-router@5.7.2(@vue/compiler-sfc@3.5.48)(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))(vue@3.5.48(typescript@6.0.3))(zod@4.6.6)
@@ -992,9 +992,9 @@ packages:
   '@keyv/serialize@1.1.1':
     resolution: {integrity: sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA==}
 
-  '@klonowski/base@https://codeload.github.com/jimklonowski/base.klonow.ski/tar.gz/0fe07fbf2de46e09034cafd28d788a69c96218c6':
-    resolution: {gitHosted: true, integrity: sha512-ctPIatbsAJyv1E1mobxYtpRPfaHtNysg0MrwxxZPZaIUa1XO4Lp/SuGxNiswKez1oElWypiuM6cciASf1PtkHw==, tarball: https://codeload.github.com/jimklonowski/base.klonow.ski/tar.gz/0fe07fbf2de46e09034cafd28d788a69c96218c6}
-    version: 2026.12.24
+  '@klonowski/base@https://codeload.github.com/jimklonowski/base.klonow.ski/tar.gz/dbc1b32a3c2ed8bf8ecc036fb3fb63dd0e91c788':
+    resolution: {gitHosted: true, integrity: sha512-nZxycloZeisw5P+Y1kmI7RQY8kq8eDHMfc7es9yRtQBEvR5M8C8exw/CnKXmXVgJ2iCMxKwbiFe6ibXLpOM4ZQ==, tarball: https://codeload.github.com/jimklonowski/base.klonow.ski/tar.gz/dbc1b32a3c2ed8bf8ecc036fb3fb63dd0e91c788}
+    version: 2026.12.24b
     engines: {node: ^22.22.3 || ^24.15.0}
     peerDependencies:
       fontkit: ^3.1.1
@@ -5715,7 +5715,7 @@ snapshots:
 
   '@keyv/serialize@1.1.1': {}
 
-  '@klonowski/base@https://codeload.github.com/jimklonowski/base.klonow.ski/tar.gz/0fe07fbf2de46e09034cafd28d788a69c96218c6(06dbd7a53b2edc69add8047e0dad8e17)':
+  '@klonowski/base@https://codeload.github.com/jimklonowski/base.klonow.ski/tar.gz/dbc1b32a3c2ed8bf8ecc036fb3fb63dd0e91c788(06dbd7a53b2edc69add8047e0dad8e17)':
     dependencies:
       '@iconify-json/lucide': 1.2.169
       '@nuxt/eslint': 1.17.0(@nuxt/schema@4.7.1)(@typescript-eslint/utils@8.77.0(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(@vue/compiler-sfc@3.5.48)(confbox@0.3.2)(crossws@0.4.17(srvx@1.0.10))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0)(supports-color@10.2.2))(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.0)(rolldown@1.5.1)(rollup@4.71.1)(srvx@1.0.10)(supports-color@10.2.2)(typescript@6.0.3)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
