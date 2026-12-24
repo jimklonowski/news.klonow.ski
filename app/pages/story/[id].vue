@@ -24,13 +24,20 @@
             v-for="section in story.sections"
             :key="section"
             :to="`/${section}`"
-            class="tap text-faint transition-colors hover:text-accent"
+            class="tap text-accent transition-colors hover:text-accent-hover"
           >{{ sectionLabel(section) }}</NuxtLink>
         </span>
         <!-- The newest report's headline stands for the story: no headline here is the site's own. -->
-        <h1 class="max-w-[60ch] text-title text-hi">
+        <h1 class="max-w-[60ch] text-head leading-snug text-hi">
           {{ story.articles[0]!.headline }}
         </h1>
+        <!-- One report is a moment, not a course of events. -->
+        <StoryTimeline
+          v-if="reports.length > 1"
+          class="mt-1.5"
+          :times="reports.map(a => a.at)"
+          :now="now"
+        />
       </header>
 
       <div class="grid items-start gap-x-7 gap-y-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
@@ -105,15 +112,21 @@
                 :key="room.source"
                 class="flex items-baseline gap-x-3 border-b border-line-soft py-2"
               >
-                <time
-                  class="w-[4ch] shrink-0 text-label tracking-[0.06em] text-muted uppercase"
-                  :datetime="new Date(room.at).toISOString()"
-                >{{ formatAge(room.at, now) }}</time>
+                <span class="w-[4ch] shrink-0 text-label tracking-[0.06em] text-muted uppercase"><StoryAge
+                  :at="room.at"
+                  :now="now"
+                /></span>
                 <span class="min-w-0 text-small text-body">{{ sourceName(room.source) }}<span
                   v-if="room.reports > 1"
-                  class="text-faint"
+                  class="whitespace-nowrap text-faint"
                 > · {{ room.reports }} reports</span></span>
-                <span class="ml-auto shrink-0 text-label tracking-[0.06em] text-faint uppercase">{{ room.lean ? leanLabel(room.lean) : 'not rated' }}</span>
+                <!-- Its place on the same scale as everywhere else; the ratings by name are
+                     in the panel above. -->
+                <LeanMeter
+                  class="ml-auto self-center"
+                  :sources="[room.source]"
+                  compact
+                />
               </li>
             </ol>
             <!-- The whole count, said where it is used. -->
@@ -129,8 +142,9 @@
 
 <script setup lang="ts">
 // One story: every report of the event, each linking out to its publisher, and beside them
-// where the newsrooms reporting it sit, left to right (StoryLean), and who reported it when. This is where the lists lead, and the only place a reader leaves the
-// site from.
+// where the newsrooms reporting it sit, left to right (StoryLean), and who reported it when.
+// Under the headline, when the reports came (StoryTimeline). This is where the lists lead, and
+// the only place a reader leaves the site from.
 import type { Article } from '#shared/utils/articles'
 import type { StoryResponse } from '#shared/utils/stories'
 import { STORY_ID, headlineKey } from '#shared/utils/stories'
@@ -173,7 +187,6 @@ const newsrooms = computed(() => {
     }
   }
   return [...rooms.values()]
-    .map(room => ({ ...room, lean: sourceFor(room.source)?.lean }))
     .sort((a, b) => a.at - b.at || a.source.localeCompare(b.source))
 })
 

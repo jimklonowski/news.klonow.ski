@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Article } from '#shared/utils/articles'
 import type { Story } from '#shared/utils/stories'
-import { coverageOf, formatAge, headlineWords, storyOf } from '#shared/utils/stories'
+import { ageTone, coverageOf, formatAge, gainedCoverage, headlineWords, storyOf, timeline } from '#shared/utils/stories'
 import { planStories } from '#shared/utils/storyPlan'
 
 const NOW = Date.UTC(2026, 11, 22, 12)
@@ -165,5 +165,65 @@ describe('formatAge', () => {
     expect(formatAge(NOW - 49 * HOUR, NOW)).toBe('2d')
     // A clock a little behind the server's does not make a story "from the future".
     expect(formatAge(NOW + MINUTE, NOW)).toBe('now')
+  })
+})
+
+describe('ageTone', () => {
+  it('marks the first quarter of an hour and what is past a day, and nothing between', () => {
+    expect(ageTone(NOW, NOW)).toBe('fresh')
+    expect(ageTone(NOW - 14 * MINUTE, NOW)).toBe('fresh')
+    expect(ageTone(NOW - 15 * MINUTE, NOW)).toBeUndefined()
+    expect(ageTone(NOW - 23 * HOUR, NOW)).toBeUndefined()
+    expect(ageTone(NOW - 24 * HOUR, NOW)).toBe('old')
+    // As formatAge has it: a publisher's clock a little ahead reads as "now".
+    expect(ageTone(NOW + MINUTE, NOW)).toBe('fresh')
+  })
+})
+
+describe('gainedCoverage', () => {
+  it('counts the newsrooms that took a story up in the last hour', () => {
+    const articles = [
+      article('bbc', 'Dam fails', { at: NOW - 5 * HOUR }),
+      article('npr', 'Dam gives way', { at: NOW - 2 * HOUR }),
+      article('cbs', 'Dam collapse floods valley', { at: NOW - 40 * MINUTE }),
+      article('abc', 'Valley flooded as dam fails', { at: NOW - 10 * MINUTE })
+    ]
+    expect(gainedCoverage(articles, NOW)).toBe(2)
+    expect(gainedCoverage(articles, NOW + 2 * HOUR)).toBe(0)
+  })
+
+  it('does not count a newsroom\'s second report, the same wire copy, or a statement', () => {
+    expect(gainedCoverage([
+      article('bbc', 'Dam fails', { at: NOW - 5 * HOUR }),
+      article('npr', 'Dam gives way', { at: NOW - 2 * HOUR }),
+      // The BBC again; NPR's headline word for word; an institution.
+      article('bbc', 'What we know about the dam', { at: NOW - 10 * MINUTE }),
+      article('cbs', 'Dam gives way', { at: NOW - 10 * MINUTE }),
+      article('fed', 'Statement on the dam', { at: NOW - 10 * MINUTE })
+    ], NOW)).toBe(0)
+  })
+
+  it('counts every newsroom of a story that began within the hour', () => {
+    expect(gainedCoverage([
+      article('bbc', 'Dam fails', { at: NOW - 30 * MINUTE }),
+      article('npr', 'Dam gives way', { at: NOW - 20 * MINUTE }),
+      article('cbs', 'Dam collapse floods valley', { at: NOW - 10 * MINUTE })
+    ], NOW)).toBe(3)
+  })
+})
+
+describe('timeline', () => {
+  it('counts the times in each span, the earliest first', () => {
+    const from = NOW - 4 * HOUR
+    expect(timeline([from, from + 30 * MINUTE, from + 90 * MINUTE, NOW - MINUTE], from, NOW, 4)).toEqual([2, 1, 0, 1])
+  })
+
+  it('puts the last moment, and anything outside the range, in the nearest span', () => {
+    const from = NOW - 4 * HOUR
+    expect(timeline([NOW, NOW + HOUR, from - HOUR], from, NOW, 4)).toEqual([1, 0, 0, 2])
+  })
+
+  it('has one span to fill when the range is no time at all', () => {
+    expect(timeline([NOW, NOW], NOW, NOW, 3)).toEqual([0, 0, 2])
   })
 })

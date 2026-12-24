@@ -262,3 +262,42 @@ export function formatAge(at: number, now: number): string {
   if (hours < 24) return `${hours}h`
   return `${Math.floor(hours / 24)}d`
 }
+
+/** Under this, an age is drawn as fresh. */
+const FRESH_MS = 15 * 60_000
+/** Past this, as old. */
+const OLD_MS = 24 * 60 * 60_000
+
+/** Whether an age stands out from the rest: `fresh` in its first quarter of an hour, `old`
+ *  past a day, and nothing in between. Like `formatAge`, the same on the server and in the
+ *  browser. */
+export function ageTone(at: number, now: number): 'fresh' | 'old' | undefined {
+  const age = now - at
+  if (age < FRESH_MS) return 'fresh'
+  if (age >= OLD_MS) return 'old'
+  return undefined
+}
+
+/** How far back "gaining" looks. */
+export const GAINED_WINDOW_MS = 60 * 60_000
+/** A story is said to be gaining from this many newsrooms on. */
+export const GAINED_MIN = 3
+
+/** How many newsrooms took a story up in the last hour: its coverage now, less what it was an
+ *  hour ago. Counted as coverage is, so two that ran the same wire copy are one. It is a count
+ *  of the publishers' own times and nothing else: no reader's doing is in it. */
+export function gainedCoverage(articles: readonly Article[], now: number): number {
+  return coverageOf(articles) - coverageOf(articles.filter(a => now - a.at >= GAINED_WINDOW_MS))
+}
+
+/** How many of these times fall in each of `bins` equal spans from `from` to `to`, the earliest
+ *  span first: when a story's reports came. A time outside the range goes in the nearest span. */
+export function timeline(times: readonly number[], from: number, to: number, bins: number): number[] {
+  const counts = Array.from({ length: bins }, () => 0)
+  const span = to - from
+  for (const at of times) {
+    const i = span > 0 ? Math.floor(((at - from) / span) * bins) : bins - 1
+    counts[Math.min(bins - 1, Math.max(0, i))]!++
+  }
+  return counts
+}

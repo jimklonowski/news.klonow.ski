@@ -108,24 +108,47 @@
           24h
         </TuiHeader>
         <ol class="max-lg:[&>li:nth-child(n+6)]:hidden">
+          <!-- A ranking, drawn as one: its place, and a bar as long as its share of the most
+               covered story's newsrooms. The count beside the bar is the fact; the bar is its
+               picture. Who the newsrooms are is on the story's page. The row leads there, as
+               a StoryRow does. -->
           <li
-            v-for="story in data.covered"
+            v-for="(story, i) in data.covered"
             :key="story.id"
-            class="flex flex-col gap-1 border-b border-line-soft py-2.5"
+            class="relative isolate grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 border-b border-line-soft py-2.5 before:absolute before:inset-y-0 before:-inset-x-3 before:-z-10 before:transition-colors hover:before:bg-row-hover"
           >
-            <span class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-label tracking-[0.06em] text-muted uppercase">
-              <span class="tui-chip tui-chip-fill">{{ story.coverage }} newsrooms</span>
-              <time :datetime="new Date(story.at).toISOString()">{{ formatAge(story.at, now) }}</time>
-              <LeanMeter
-                class="ml-auto"
-                :sources="story.articles.map(a => a.source)"
-              />
-            </span>
-            <NuxtLink
-              :to="`/story/${story.id}`"
-              class="text-hi transition-colors hover:text-accent"
-            >{{ story.articles[0]!.headline }}</NuxtLink>
-            <span class="text-label tracking-[0.06em] text-faint uppercase">{{ newsrooms(story) }}</span>
+            <span
+              class="font-display text-title leading-[1.3] text-accent tabular-nums"
+              aria-hidden="true"
+            >{{ String(i + 1).padStart(2, '0') }}</span>
+            <div class="flex min-w-0 flex-col gap-1">
+              <span class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-label tracking-[0.06em] text-muted uppercase">
+                <b class="font-medium text-accent">{{ story.coverage }} newsrooms</b>
+                <StoryAge
+                  :at="story.at"
+                  :now="now"
+                />
+                <StoryGained
+                  :story="story"
+                  :now="now"
+                />
+                <LeanMeter
+                  class="relative z-10 ml-auto"
+                  :sources="story.articles.map(a => a.source)"
+                />
+              </span>
+              <span
+                class="h-1 bg-line-soft"
+                aria-hidden="true"
+              ><span
+                class="block h-full bg-accent"
+                :style="{ width: `${(story.coverage / mostCovered) * 100}%` }"
+              /></span>
+              <NuxtLink
+                :to="`/story/${story.id}`"
+                class="text-hi transition-colors after:absolute after:inset-0 visited:text-muted hover:text-accent"
+              >{{ story.articles[0]!.headline }}</NuxtLink>
+            </div>
           </li>
         </ol>
         <!-- The whole ranking, said where it is used. -->
@@ -143,10 +166,11 @@
 <script setup lang="ts">
 // A page of news: the front page, or one section's. The status line says how fresh it is; then
 // the stories newest first, and the ones the most newsrooms carry, each with where its newsrooms
-// sit from left to right (LeanMeter). Every headline here leads to its story's own page
+// sit from left to right (LeanMeter). The accent marks what is worth a look: an age that is fresh,
+// a story several newsrooms carry, a place in the ranking; one that newsrooms are taking up as you
+// read is said in ember (StoryGained). Every headline here leads to its story's own page
 // (/story/<id>); the publishers' pages are linked from there.
 import type { SectionId } from '#shared/utils/sections'
-import type { Story } from '#shared/utils/stories'
 
 const props = defineProps<{
   /** None: the front page. */
@@ -161,10 +185,8 @@ await ready
 /** What a LeanMeter's marks are, as the credit for the ratings opens. */
 const MARKS = 'Each mark on a scale is a newsroom reporting the story, placed from left (L) to right (R) by'
 
-/** Who carries a story: `BBC · DW · NPR`. */
-function newsrooms(story: Story): string {
-  return [...new Set(story.articles.filter(a => !isOfficial(a.source)).map(a => sourceName(a.source)))].join(' · ')
-}
+/** What a full bar in the ranking stands for: the most covered story's newsrooms. */
+const mostCovered = computed(() => Math.max(1, ...(data.value?.covered ?? []).map(story => story.coverage)))
 
 /** `Tue 2026-12-22`, in the reader's time zone. */
 const today = computed(() => {
