@@ -88,19 +88,25 @@ describe('the publishers\' marks', () => {
     expect(files.map(name => name.slice(0, -4)).sort()).toEqual(markedSources().sort())
     for (const id of markedSources()) expect(sourceFor(id), id).toBeDefined()
     expect(hasMark('nyt')).toBe(true)
-    expect(hasMark('politico')).toBe(false)
+    expect(hasMark('newsmax')).toBe(false)
     expect(hasMark('gone')).toBe(false)
   })
 
   it('draws each in the page\'s own color and nothing else: shapes only', () => {
+    const shapes = ['svg', 'path', 'g', 'circle', 'rect', 'polygon', 'polyline', 'defs', 'mask']
     for (const name of files) {
       const svg = readFileSync(new URL(name, dir), 'utf8')
       const tags = [...svg.matchAll(/<([a-z]+)/gi)].map(m => m[1])
-      expect(tags.filter(tag => !['svg', 'path', 'g', 'circle'].includes(tag!)), name).toEqual([])
-      // No color of the publisher's, and nothing that loads or runs.
-      const paints = [...svg.matchAll(/\b(?:fill|stroke|color)="([^"]*)"/g)].map(m => m[1])
-      expect(paints.filter(paint => paint !== 'currentColor' && paint !== 'none'), name).toEqual([])
-      expect(svg, name).not.toMatch(/style=|href|url\(|\son[a-z]+=/i)
+      expect(tags.filter(tag => !shapes.includes(tag!)), name).toEqual([])
+      // No color of the publisher's. Inside a mask, white and black are not colors: they say
+      // what is kept and what is cut out of the one shape that is drawn.
+      const paintsOf = (part: string) => [...part.matchAll(/\b(?:fill|stroke|color)="([^"]*)"/g)].map(m => m[1])
+      const masks = [...svg.matchAll(/<mask\b[\s\S]*?<\/mask>/g)].map(m => m[0])
+      const drawn = masks.reduce((rest, mask) => rest.replace(mask, ''), svg)
+      expect(paintsOf(drawn).filter(paint => paint !== 'currentColor' && paint !== 'none'), name).toEqual([])
+      expect(masks.flatMap(paintsOf).filter(paint => paint !== '#fff' && paint !== '#000'), name).toEqual([])
+      // Nothing that loads or runs; the one reference allowed is to the file's own mask.
+      expect(svg.replace(/mask="url\(#outlet-[a-z0-9]+\)"/g, ''), name).not.toMatch(/style=|href|url\(|\son[a-z]+=/i)
     }
   })
 })

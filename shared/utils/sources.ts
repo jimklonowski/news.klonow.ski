@@ -246,9 +246,10 @@ export function isOfficial(id: string): boolean {
  *  is from). A source with none keeps an empty place, so the names stay in a column. A test
  *  holds this list equal to the folder. */
 const MARKS: ReadonlySet<string> = new Set([
-  'abc', 'aljazeera', 'ars', 'bbc', 'cbc', 'cbs', 'dw', 'espn', 'fox', 'nbc', 'npr', 'nyt', 'pbs',
-  'techcrunch', 'verge', 'vox', 'wapo', 'wsj',
-  'nasa', 'un'
+  'abc', 'aljazeera', 'ars', 'axios', 'bbc', 'cbc', 'cbs', 'dw', 'espn', 'fox', 'france24', 'hill',
+  'msnow', 'nbc', 'npr', 'nypost', 'nyt', 'pbs', 'techcrunch', 'verge', 'vox', 'wapo', 'washtimes',
+  'wsj', 'wttw',
+  'ecb', 'nasa', 'un'
 ])
 
 export function hasMark(id: string): boolean {
