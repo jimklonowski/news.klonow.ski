@@ -13,17 +13,16 @@
 // a story's page can say who is reporting it and who is not. When adding one, look at what the
 // list has least of.
 //
-// Three are here by the publisher's own leave, which their terms require: the Washington Times
+// Five are here by the publisher's own leave, which their terms require: the Washington Times
 // (linking to it needs written permission), MS NOW (no automated gathering or display elsewhere
-// without it) and Axios (no automated collecting, and nothing beyond a link without it). Each
-// gave it to the site's owner by email in December 2026, for a personal news site. It covers
-// this use and no other: ask again before the site changes kind.
+// without it), Axios (no automated collecting, and nothing beyond a link without it), and The
+// Hill and the Daily Caller (links allowed, automated access banned without it). Each gave it
+// to the site's owner by email in December 2026, for a personal news site. It covers this use
+// and no other: ask again before the site changes kind.
 //
-// Waiting for an answer, and out of the list until it comes (asked by the owner, December
-// 2026; their terms allow links but ban automated access). Each was read as shown:
-//   The Hill      center      politics  https://thehill.com/news/feed/
+// Out of the list until its publisher says yes (its terms allow links but ban automated
+// access). It was read as shown:
 //   NewsNation    center      (every subject)  https://www.newsnationnow.com/feed/   not yet asked; Nexstar, as The Hill
-//   Daily Caller  lean-right  (every subject)  https://dailycaller.com/feed/
 //
 // Left out for its terms: HuffPost (BuzzFeed), whose feed answers but whose terms put a price
 // on automated access. A source taken out of this list is gone from the pages at once: the
@@ -81,11 +80,13 @@ export const SOURCES: readonly Source[] = [
   { id: 'cbc', name: 'CBC', kind: 'newsroom', lean: 'lean-left' },
   { id: 'cbs', name: 'CBS News', kind: 'newsroom', lean: 'lean-left' },
   { id: 'csmonitor', name: 'CS Monitor', kind: 'newsroom', lean: 'center' },
+  { id: 'dailycaller', name: 'Daily Caller', kind: 'newsroom', lean: 'lean-right' },
   { id: 'dw', name: 'DW', kind: 'newsroom', lean: 'center' },
   { id: 'espn', name: 'ESPN', kind: 'newsroom', lean: 'lean-left' },
   { id: 'examiner', name: 'Washington Examiner', kind: 'newsroom', lean: 'lean-right' },
   { id: 'fox', name: 'Fox News', kind: 'newsroom', lean: 'right' },
   { id: 'france24', name: 'France 24', kind: 'newsroom' },
+  { id: 'hill', name: 'The Hill', kind: 'newsroom', lean: 'center' },
   { id: 'msnow', name: 'MS NOW', kind: 'newsroom', lean: 'left' },
   { id: 'nbc', name: 'NBC News', kind: 'newsroom', lean: 'lean-left' },
   { id: 'newsmax', name: 'Newsmax', kind: 'newsroom', lean: 'lean-right' },
@@ -130,6 +131,7 @@ export const FEEDS: readonly Feed[] = [
   { source: 'msnow', url: 'https://www.ms.now/rss' },
   { source: 'vox', url: 'https://www.vox.com/rss/index.xml' },
   { source: 'newsmax', url: 'https://www.newsmax.com/rss/Newsfront/16/' },
+  { source: 'dailycaller', url: 'https://dailycaller.com/feed/' },
 
   { source: 'bbc', url: 'https://feeds.bbci.co.uk/news/world/rss.xml', section: 'world' },
   { source: 'dw', url: 'https://rss.dw.com/xml/rss-en-top', section: 'world' },
@@ -174,6 +176,7 @@ export const FEEDS: readonly Feed[] = [
   { source: 'wapo', url: 'https://feeds.washingtonpost.com/rss/politics', section: 'politics' },
   { source: 'politico', url: 'https://rss.politico.com/politics-news.xml', section: 'politics' },
   { source: 'politico', url: 'https://rss.politico.com/congress.xml', section: 'politics' },
+  { source: 'hill', url: 'https://thehill.com/news/feed/', section: 'politics' },
   { source: 'fox', url: 'https://moxie.foxnews.com/google-publisher/politics.xml', section: 'politics' },
   { source: 'nypost', url: 'https://nypost.com/politics/feed/', section: 'politics' },
   { source: 'washtimes', url: 'https://www.washingtontimes.com/rss/headlines/news/politics/', section: 'politics' },
@@ -236,6 +239,25 @@ export function sourceName(id: string): string {
 
 export function isOfficial(id: string): boolean {
   return BY_ID.get(id)?.kind === 'official'
+}
+
+/** The sources whose mark is drawn beside their name in a list: one SVG each in
+ *  `app/assets/outlets`, named by the source's id (that folder's README says where each drawing
+ *  is from). A source with none keeps an empty place, so the names stay in a column. A test
+ *  holds this list equal to the folder. */
+const MARKS: ReadonlySet<string> = new Set([
+  'abc', 'aljazeera', 'ars', 'bbc', 'cbc', 'cbs', 'dw', 'espn', 'fox', 'nbc', 'npr', 'nyt', 'pbs',
+  'techcrunch', 'verge', 'vox', 'wapo', 'wsj',
+  'nasa', 'un'
+])
+
+export function hasMark(id: string): boolean {
+  return MARKS.has(id)
+}
+
+/** Every source id with a mark, for the test that reads the folder. */
+export function markedSources(): string[] {
+  return [...MARKS]
 }
 
 export function leanLabel(lean: Lean): string {

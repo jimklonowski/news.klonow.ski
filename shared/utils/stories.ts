@@ -252,25 +252,14 @@ export function joiner<T>(items: readonly T[]): { join: (a: T, b: T) => void, se
   }
 }
 
-/** How long ago, in as few characters as say it: `now`, `14m`, `3h`, `2d`. It needs no time zone,
- *  so the server and the reader's browser write the same thing. */
-export function formatAge(at: number, now: number): string {
-  const minutes = Math.floor((now - at) / 60_000)
-  if (minutes < 1) return 'now'
-  if (minutes < 60) return `${minutes}m`
-  const hours = Math.floor(minutes / 60)
-  if (hours < 24) return `${hours}h`
-  return `${Math.floor(hours / 24)}d`
-}
-
 /** Under this, an age is drawn as fresh. */
 const FRESH_MS = 15 * 60_000
 /** Past this, as old. */
 const OLD_MS = 24 * 60 * 60_000
 
 /** Whether an age stands out from the rest: `fresh` in its first quarter of an hour, `old`
- *  past a day, and nothing in between. Like `formatAge`, the same on the server and in the
- *  browser. */
+ *  past a day, and nothing in between. Like the age itself (the layer's `formatAge`), the same
+ *  on the server and in the browser. */
 export function ageTone(at: number, now: number): 'fresh' | 'old' | undefined {
   const age = now - at
   if (age < FRESH_MS) return 'fresh'

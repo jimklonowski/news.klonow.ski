@@ -32,5 +32,14 @@ export default defineNuxtConfig({
   nitro: {
     experimental: { tasks: true },
     scheduledTasks: SCHEDULED_TASKS
+  },
+
+  // The publishers' marks (OutletMark.vue): one SVG per source, in this app's own files. A
+  // mark's name is made from a source's id as the page is drawn, which the scanner cannot
+  // read, so the whole folder goes into the client bundle. The layer's rule holds: nothing is
+  // fetched from api.iconify.design.
+  icon: {
+    customCollections: [{ prefix: 'outlet', dir: './app/assets/outlets' }],
+    clientBundle: { includeCustomCollections: true }
   }
 })

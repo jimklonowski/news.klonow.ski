@@ -1,6 +1,7 @@
+import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { SECTIONS, isSectionId, sectionLabel } from '#shared/utils/sections'
-import { FEEDS, LEANS, SOURCES, isOfficial, leanBreakdown, leanLabel, sourceFor, sourceName } from '#shared/utils/sources'
+import { FEEDS, LEANS, SOURCES, hasMark, isOfficial, leanBreakdown, leanLabel, markedSources, sourceFor, sourceName } from '#shared/utils/sources'
 
 // The list is data, and a slip in it (a feed for a source that is not there, an address twice)
 // would only show as a quiet gap on the page.
@@ -74,5 +75,32 @@ describe('lean', () => {
     ])
     // France 24 has no rating; the Fed is not a newsroom, and a source that left the list is nothing.
     expect(unrated).toEqual(['France 24'])
+  })
+})
+
+// A mark is asked for by a name made from a source's id, and one that is not in the folder
+// draws as nothing without a word: so the list of marks and the folder are held equal here.
+describe('the publishers\' marks', () => {
+  const dir = new URL('../app/assets/outlets/', import.meta.url)
+  const files = readdirSync(dir).filter(name => name.endsWith('.svg'))
+
+  it('has one drawing for each source said to have a mark, and no other', () => {
+    expect(files.map(name => name.slice(0, -4)).sort()).toEqual(markedSources().sort())
+    for (const id of markedSources()) expect(sourceFor(id), id).toBeDefined()
+    expect(hasMark('nyt')).toBe(true)
+    expect(hasMark('politico')).toBe(false)
+    expect(hasMark('gone')).toBe(false)
+  })
+
+  it('draws each in the page\'s own color and nothing else: shapes only', () => {
+    for (const name of files) {
+      const svg = readFileSync(new URL(name, dir), 'utf8')
+      const tags = [...svg.matchAll(/<([a-z]+)/gi)].map(m => m[1])
+      expect(tags.filter(tag => !['svg', 'path', 'g', 'circle'].includes(tag!)), name).toEqual([])
+      // No color of the publisher's, and nothing that loads or runs.
+      const paints = [...svg.matchAll(/\b(?:fill|stroke|color)="([^"]*)"/g)].map(m => m[1])
+      expect(paints.filter(paint => paint !== 'currentColor' && paint !== 'none'), name).toEqual([])
+      expect(svg, name).not.toMatch(/style=|href|url\(|\son[a-z]+=/i)
+    }
   })
 })

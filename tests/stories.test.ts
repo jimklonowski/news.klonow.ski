@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Article } from '#shared/utils/articles'
 import type { Story } from '#shared/utils/stories'
-import { ageTone, coverageOf, formatAge, gainedCoverage, headlineWords, storyOf, timeline } from '#shared/utils/stories'
+import { ageTone, coverageOf, gainedCoverage, headlineWords, storyOf, timeline } from '#shared/utils/stories'
 import { planStories } from '#shared/utils/storyPlan'
 
 const NOW = Date.UTC(2026, 11, 22, 12)
@@ -152,19 +152,6 @@ describe('coverageOf', () => {
 
   it('does not count an institution\'s own statement', () => {
     expect(coverageOf([article('fed', 'FOMC statement'), article('sec', 'SEC statement')])).toBe(0)
-  })
-})
-
-describe('formatAge', () => {
-  it('says how long ago in a few characters', () => {
-    expect(formatAge(NOW, NOW)).toBe('now')
-    expect(formatAge(NOW - 59_000, NOW)).toBe('now')
-    expect(formatAge(NOW - 14 * MINUTE, NOW)).toBe('14m')
-    expect(formatAge(NOW - 59 * MINUTE, NOW)).toBe('59m')
-    expect(formatAge(NOW - 3 * HOUR, NOW)).toBe('3h')
-    expect(formatAge(NOW - 49 * HOUR, NOW)).toBe('2d')
-    // A clock a little behind the server's does not make a story "from the future".
-    expect(formatAge(NOW + MINUTE, NOW)).toBe('now')
   })
 })
 

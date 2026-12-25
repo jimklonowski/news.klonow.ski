@@ -3,7 +3,11 @@
        face as a row of a list. -->
   <li class="group relative isolate flex flex-col gap-1 border-b border-line-soft py-2.5 before:absolute before:inset-y-0 before:-inset-x-3 before:-z-10 before:transition-colors hover:before:bg-row-hover">
     <span class="flex flex-wrap items-baseline gap-x-2 text-label tracking-[0.06em] text-muted uppercase">
-      <span class="font-medium text-body">{{ sourceName(article.source) }}</span>
+      <!-- The mark with the name, as in a list: down the reports the marks are one column. -->
+      <span class="font-medium text-body"><OutletMark
+        :source="article.source"
+        class="mr-1.5 text-muted"
+      />{{ sourceName(article.source) }}</span>
       <StoryAge
         :at="article.at"
         :now="now"

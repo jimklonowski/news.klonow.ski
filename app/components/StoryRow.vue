@@ -11,7 +11,11 @@
       aria-hidden="true"
     />
     <span class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-label tracking-[0.06em] text-muted uppercase">
-      <span><StoryAge
+      <!-- The mark first, so down a list the marks are one column and the ages another. -->
+      <span><OutletMark
+        :source="lead.source"
+        class="mr-1.5"
+      /><StoryAge
         :at="story.at"
         :now="now"
       /> · {{ sourceName(lead.source) }}</span>
@@ -62,14 +66,22 @@
       <li
         v-for="article in others"
         :key="article.url"
-        class="text-small leading-snug"
+        class="flex gap-x-1.5 text-small leading-snug"
       >
-        <span class="mr-1.5 text-label tracking-[0.06em] text-muted uppercase">{{ sourceName(article.source) }}</span>
-        <span
-          v-if="isOfficial(article.source)"
-          class="tui-chip mr-1.5 text-micro tracking-[0.06em] uppercase"
-        >primary source</span>
-        <span class="text-dim">{{ article.headline }}</span>
+        <!-- The mark in a column of its own: a headline that wraps comes back to the name's
+             edge, not under the mark. -->
+        <OutletMark
+          :source="article.source"
+          class="text-muted"
+        />
+        <span class="min-w-0">
+          <span class="mr-1.5 text-label tracking-[0.06em] text-muted uppercase">{{ sourceName(article.source) }}</span>
+          <span
+            v-if="isOfficial(article.source)"
+            class="tui-chip mr-1.5 text-micro tracking-[0.06em] uppercase"
+          >primary source</span>
+          <span class="text-dim">{{ article.headline }}</span>
+        </span>
       </li>
     </ul>
   </li>

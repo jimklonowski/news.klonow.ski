@@ -31,6 +31,11 @@ Three kinds of page:
 | Keep | `server/utils/ingest.ts`, `server/utils/newsStore.ts` | Runs the steps above on a schedule and writes the result to the database |
 | Serve | `server/api/stories.get.ts`, `server/api/stories/[id].get.ts` | `GET /api/stories[?section=…][&before=…]` and `GET /api/stories/<id>`, from the database |
 
+**A publisher's mark** stands before its name, in the lists and on a story's page, for the
+publishers that have one in `app/assets/outlets` (that folder's README says where each drawing
+is from). The marks are their owners' trademarks, drawn in the page's own text color and shipped
+with the app: nothing is fetched from a publisher or anyone else to show one.
+
 **Grouping reads headlines, not articles.** It is tuned to be cautious: two stories are rarely
 taken for one, and the cost is that two reports of one event, worded differently, sometimes stay
 apart.

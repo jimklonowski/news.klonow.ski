@@ -116,7 +116,10 @@
                   :at="room.at"
                   :now="now"
                 /></span>
-                <span class="min-w-0 text-small text-body">{{ sourceName(room.source) }}<span
+                <span class="min-w-0 text-small text-body"><OutletMark
+                  :source="room.source"
+                  class="mr-1.5 text-muted"
+                />{{ sourceName(room.source) }}<span
                   v-if="room.reports > 1"
                   class="whitespace-nowrap text-faint"
                 > · {{ room.reports }} reports</span></span>
