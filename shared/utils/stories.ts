@@ -145,6 +145,30 @@ export function coverageOf(articles: readonly Article[]): number {
   return new Set([...group.keys()].map(find)).size
 }
 
+/** How many sources a row in a list names under its lead before the rest are only counted. */
+const ROW_SOURCES = 5
+
+export interface RowReports {
+  /** What stands under the lead, in the story's own order. */
+  shown: Article[]
+  /** Sources with nothing in the row. */
+  moreSources: number
+  /** Whether the row leaves any article out. */
+  cut: boolean
+}
+
+/** What a row in a list shows under a story's lead: the newest headline of each other source,
+ *  up to a limit. The whole of it is on the story's page. Nothing is left out where saying so
+ *  would take the line that it would have had. */
+export function rowReports(story: Pick<Story, 'articles'>): RowReports {
+  const [lead, ...others] = story.articles
+  const seen = new Set([lead?.source])
+  const firsts = others.filter(a => !seen.has(a.source) && seen.add(a.source))
+  const shown = firsts.length > ROW_SOURCES + 1 ? firsts.slice(0, ROW_SOURCES) : firsts
+  if (others.length - shown.length <= 1) return { shown: others, moreSources: 0, cut: false }
+  return { shown, moreSources: firsts.length - shown.length, cut: true }
+}
+
 const newestFirst = (a: Article, b: Article) => b.at - a.at || a.url.localeCompare(b.url)
 
 /** The id for a story being filed for the first time: from its oldest article's address. */

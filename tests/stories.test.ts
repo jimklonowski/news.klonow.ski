@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Article } from '#shared/utils/articles'
 import type { Story } from '#shared/utils/stories'
-import { ageTone, coverageOf, gainedCoverage, headlineWords, storyOf, timeline } from '#shared/utils/stories'
+import { ageTone, coverageOf, gainedCoverage, headlineWords, rowReports, storyOf, timeline } from '#shared/utils/stories'
 import { planStories } from '#shared/utils/storyPlan'
 
 const NOW = Date.UTC(2026, 11, 22, 12)
@@ -152,6 +152,33 @@ describe('coverageOf', () => {
 
   it('does not count an institution\'s own statement', () => {
     expect(coverageOf([article('fed', 'FOMC statement'), article('sec', 'SEC statement')])).toBe(0)
+  })
+})
+
+describe('rowReports', () => {
+  const row = (...sources: string[]) => rowReports({ articles: sources.map((s, i) => article(s, `${s} ${i}`)) })
+  const names = (articles: Article[]) => articles.map(a => a.source)
+
+  it('names each source once, by its newest headline, and not the lead\'s again', () => {
+    const { shown, moreSources, cut } = row('a', 'b', 'a', 'b', 'c')
+    expect(shown.map(a => a.headline)).toEqual(['b 1', 'c 4'])
+    expect({ moreSources, cut }).toEqual({ moreSources: 0, cut: true })
+  })
+
+  it('stops at five sources and counts the rest', () => {
+    const { shown, moreSources, cut } = row('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h')
+    expect(names(shown)).toEqual(['b', 'c', 'd', 'e', 'f'])
+    expect({ moreSources, cut }).toEqual({ moreSources: 2, cut: true })
+  })
+
+  it('shows a last one rather than a line saying there is one more', () => {
+    expect(names(row('a', 'b', 'c', 'd', 'e', 'f', 'g').shown)).toEqual(['b', 'c', 'd', 'e', 'f', 'g'])
+    expect(row('a', 'b', 'a')).toMatchObject({ moreSources: 0, cut: false, shown: [{ source: 'b' }, { source: 'a' }] })
+  })
+
+  it('has a line but no names for one source that wrote many times', () => {
+    expect(row('a', 'a', 'a')).toEqual({ shown: [], moreSources: 0, cut: true })
+    expect(row('a')).toEqual({ shown: [], moreSources: 0, cut: false })
   })
 })
 

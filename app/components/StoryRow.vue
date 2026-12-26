@@ -57,14 +57,15 @@
       :class="wide ? 'font-medium text-hi' : 'text-body'"
     >{{ lead.headline }}</NuxtLink>
 
-    <!-- The same event as the others tell it: each newsroom's own headline, so the difference in
-         how they put it is on the page. -->
+    <!-- The same event as the others tell it: each source's newest headline, so the difference
+         in how they put it is on the page. A few of them: a story reported for days would
+         otherwise fill it. -->
     <ul
-      v-if="others.length"
+      v-if="under.shown.length || under.cut"
       class="mt-0.5 flex flex-col gap-1 border-l border-line-accent pl-2.5"
     >
       <li
-        v-for="article in others"
+        v-for="article in under.shown"
         :key="article.url"
         class="flex gap-x-1.5 text-small leading-snug"
       >
@@ -83,12 +84,22 @@
           <span class="text-dim">{{ article.headline }}</span>
         </span>
       </li>
+      <!-- Words, not a control: the row's own link already leads to the rest. -->
+      <li
+        v-if="under.cut"
+        class="text-label tracking-[0.06em] text-muted uppercase"
+      >
+        <template v-if="under.moreSources">
+          + {{ under.moreSources }} more sources ·
+        </template>
+        {{ story.articles.length }} headlines in all
+      </li>
     </ul>
   </li>
 </template>
 
 <script setup lang="ts">
-// One story in a list: its newest report, and under it every other report of the same event.
+// One story in a list: its newest report, and under it a few other sources' (rowReports).
 // Beside its line of facts, where the newsrooms reporting it sit, left to right (LeanMeter).
 // The row leads to the story's page; nothing in it leaves the site.
 //
@@ -97,6 +108,7 @@
 // single report is set a step quieter.
 import type { SectionId } from '#shared/utils/sections'
 import type { Story } from '#shared/utils/stories'
+import { rowReports } from '#shared/utils/stories'
 
 const props = defineProps<{
   story: Story
@@ -107,7 +119,7 @@ const props = defineProps<{
 }>()
 
 const lead = computed(() => props.story.articles[0]!)
-const others = computed(() => props.story.articles.slice(1))
+const under = computed(() => rowReports(props.story))
 const sources = computed(() => props.story.articles.map(a => a.source))
 const sections = computed(() => props.story.sections.filter(id => id !== props.section))
 /** Reported by more than one newsroom. */
